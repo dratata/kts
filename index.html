@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KTS USG Ölçüm ve Değerlendirme Sistemi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  /* ===========================
+     RESET & BASE
+     =========================== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card-2: #1c2128;
+    --border: #30363d;
+    --border-strong: #444c56;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --text-mute: #6e7681;
+    --accent: #00d4aa;
+    --accent-dark: #00a884;
+    --accent-glow: rgba(0, 212, 170, 0.25);
+    --danger: #f85149;
+    --warn: #d29922;
+    --ok: #3fb950;
+    --info: #58a6ff;
+    --nerve: #ffd23f;
+    --retina: #00e5ff;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #0d1117; }
+  ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: #444c56; }
+
+  /* ===========================
+     TOP BAR
+     =========================== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: linear-gradient(180deg, #161b22 0%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px var(--accent-glow);
+    font-weight: 700;
+    color: #052218;
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+  .brand p { font-size: 11px; color: var(--text-dim); letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  .pill {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text-dim);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+  /* ===========================
+     LAYOUT
+     =========================== */
+  .app {
+    display: grid;
+    grid-template-columns: 360px 1fr 380px;
+    gap: 14px;
+    padding: 14px;
+    height: calc(100vh - 63px);
+    overflow: hidden;
+  }
+  @media (max-width: 1400px) {
+    .app { grid-template-columns: 320px 1fr 340px; }
+  }
+  @media (max-width: 1100px) {
+    .app { grid-template-columns: 1fr; height: auto; overflow: auto; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .panel-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #1c2128 0%, #161b22 100%);
+  }
+  .panel-header h2 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text);
+  }
+  .panel-header .sub { font-size: 11px; color: var(--text-mute); }
+  .panel-body { padding: 14px; overflow-y: auto; flex: 1; }
+
+  /* ===========================
+     FORM
+     =========================== */
+  .form-section { margin-bottom: 18px; }
+  .form-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .row.full { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    transition: all 0.15s;
+    width: 100%;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .field .hint {
+    font-size: 10px;
+    color: var(--text-mute);
+    margin-top: 2px;
+  }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .check {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check:hover { border-color: var(--accent); }
+  .check input { accent-color: var(--accent); }
+
+  .bmi-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .bmi-val { font-weight: 700; color: var(--accent); }
+
+  /* ===========================
+     BUTTONS
+     =========================== */
+  .btn {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary {
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: #052218;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .btn.primary:hover { box-shadow: 0 0 14px var(--accent-glow); color: #052218; }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover { border-color: var(--danger); }
+  .btn.small { padding: 5px 10px; font-size: 11px; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* ===========================
+     MAIN AREA - CANVAS
+     =========================== */
+  .toolbar {
+    padding: 10px 14px;
+    background: var(--card-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .toolbar .group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding-right: 10px;
+    border-right: 1px solid var(--border);
+  }
+  .toolbar .group:last-child { border-right: none; }
+
+  .tool-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .tool-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .tool-btn.active {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .tool-btn .swatch {
+    width: 10px; height: 10px; border-radius: 2px;
+  }
+
+  .canvas-wrap {
+    flex: 1;
+    background:
+      radial-gradient(circle at 50% 50%, #11161d 0%, #0a0d12 100%);
+    position: relative;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+  }
+  .canvas-inner {
+    position: relative;
+    margin: 20px;
+  }
+  canvas#usgCanvas {
+    background: #000;
+    display: block;
+    cursor: crosshair;
+    border: 1px solid var(--border);
+    box-shadow: 0 0 30px rgba(0,0,0,0.5);
+    max-width: 100%;
+  }
+  .empty-canvas {
+    text-align: center;
+    color: var(--text-mute);
+    padding: 60px;
+  }
+  .empty-canvas .icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.4;
+  }
+
+  /* Upload */
+  .upload-area {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: var(--card);
+  }
+  .upload-area label.file-btn {
+    background: var(--card-2);
+    border: 1px dashed var(--border-strong);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-dim);
+    transition: all 0.15s;
+  }
+  .upload-area label.file-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .upload-area input[type="file"] { display: none; }
+  video#videoPlayer {
+    max-width: 280px;
+    max-height: 160px;
+    background: #000;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .thumb {
+    width: 80px; height: 60px;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    object-fit: cover;
+  }
+
+  /* Measurements live */
+  .live-measures {
+    padding: 10px 14px;
+    background: var(--card-2);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .measure-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .measure-card .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-mute);
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .measure-card .value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .measure-card .value .unit {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-weight: 400;
+    margin-left: 3px;
+  }
+  .measure-card.ok { border-color: rgba(63,185,80,0.4); }
+  .measure-card.ok .value { color: var(--ok); }
+  .measure-card.warn { border-color: rgba(210,153,34,0.4); }
+  .measure-card.warn .value { color: var(--warn); }
+  .measure-card.bad { border-color: rgba(248,81,73,0.4); }
+  .measure-card.bad .value { color: var(--danger); }
+
+  /* ===========================
+     RIGHT PANEL - MEASUREMENTS LIST
+     =========================== */
+  .measurement-item {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .measurement-item .header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .measurement-item .title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .measurement-item .meta {
+    font-size: 11px;
+    color: var(--text-dim);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .measurement-item .meta span b { color: var(--text); font-weight: 600; }
+
+  .score-display {
+    text-align: center;
+    padding: 14px;
+    background: var(--bg);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+  }
+  .score-value {
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .score-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--text-mute);
+    letter-spacing: 0.8px;
+    margin-top: 4px;
+  }
+  .gauge {
+    height: 8px;
+    background: var(--card-2);
+    border-radius: 999px;
+    margin: 10px 0 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .gauge-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--ok) 0%, var(--warn) 50%, var(--danger) 100%);
+    transition: width 0.4s;
+  }
+  .gauge-marks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--text-mute);
+  }
+  .verdict {
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-size: 12px;
+    text-align: center;
+    font-weight: 500;
+  }
+  .verdict.low { background: rgba(63,185,80,0.12); color: var(--ok); border: 1px solid rgba(63,185,80,0.3); }
+  .verdict.mid { background: rgba(88,166,255,0.12); color: var(--info); border: 1px solid rgba(88,166,255,0.3); }
+  .verdict.high { background: rgba(210,153,34,0.12); color: var(--warn); border: 1px solid rgba(210,153,34,0.3); }
+  .verdict.veryhigh { background: rgba(248,81,73,0.12); color: var(--danger); border: 1px solid rgba(248,81,73,0.3); }
+
+  /* ===========================
+     CALIBRATION MODAL & PROMPT
+     =========================== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 90%;
+    max-width: 820px;
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-2);
+  }
+  .modal-header h3 { font-size: 14px; font-weight: 600; }
+  .modal-body { padding: 18px; overflow-y: auto; }
+  .modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .close-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .close-btn:hover { color: var(--danger); }
+
+  /* Calibration overlay banner */
+  .calib-banner {
+    background: rgba(0,212,170,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin: 10px 14px 0;
+    display: none;
+  }
+  .calib-banner.show { display: block; }
+  .calib-banner b { font-weight: 700; }
+
+  /* Status bar */
+  .status-bar {
+    padding: 6px 14px;
+    background: var(--card-2);
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .status-bar .scale-info b { color: var(--accent); }
+
+  /* Report */
+  .report-section { margin-bottom: 22px; }
+  .report-section h4 {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--accent);
+    letter-spacing: 0.6px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 18px;
+    font-size: 13px;
+  }
+  .report-grid .k { color: var(--text-dim); }
+  .report-grid .v { color: var(--text); font-weight: 500; }
+
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .ref-table th, .ref-table td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .ref-table th {
+    color: var(--text-dim);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .badge.ok { background: rgba(63,185,80,0.15); color: var(--ok); }
+  .badge.warn { background: rgba(210,153,34,0.15); color: var(--warn); }
+  .badge.bad { background: rgba(248,81,73,0.15); color: var(--danger); }
+  .badge.info { background: rgba(88,166,255,0.15); color: var(--info); }
+
+  /* Print */
+  @media print {
+    body { background: #fff; color: #000; }
+    .topbar, .app, .modal-footer, .no-print { display: none !important; }
+    .modal-overlay { position: static; background: #fff; display: block !important; backdrop-filter: none; }
+    .modal { box-shadow: none; border: none; max-width: 100%; max-height: none; width: 100%; }
+    .modal-header { background: #f5f5f5; color: #000; border-bottom: 2px solid #000; }
+    .modal-body { color: #000; padding: 20px; }
+    .report-section h4 { color: #000; border-color: #000; }
+    .report-grid .k, .report-grid .v { color: #000; }
+    .badge.ok { background: #e6f4ea; color: #137333; }
+    .badge.warn { background: #fef7e0; color: #b06000; }
+    .badge.bad { background: #fce8e6; color: #c5221f; }
+    .verdict.low { background: #e6f4ea; color: #137333; }
+    .verdict.mid { background: #e8f0fe; color: #1967d2; }
+    .verdict.high { background: #fef7e0; color: #b06000; }
+    .verdict.veryhigh { background: #fce8e6; color: #c5221f; }
+    .ref-table th, .ref-table td { border-color: #ccc; color: #000; }
+    .score-value { color: #137333; }
+    .score-display { background: #fff; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TOPBAR ============ -->
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">KT</div>
+    <div>
+      <h1>KTS USG Ölçüm ve Değerlendirme Sistemi</h1>
+      <p>Karpal Tünel Sendromu · Ultrasonografi Analizi</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="pill"><span class="dot"></span> Sistem Aktif</div>
+    <button class="btn" id="resetAllBtn">Sıfırla</button>
+    <button class="btn primary" id="openReportBtn">Rapor Oluştur</button>
+  </div>
+</div>
+
+<!-- ============ APP LAYOUT ============ -->
+<div class="app">
+
+  <!-- ============ LEFT: PATIENT FORM ============ -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Hasta Bilgileri</h2>
+      <span class="sub">Klinik Form</span>
+    </div>
+    <div class="panel-body">
+      <!-- Demografik -->
+      <div class="form-section">
+        <div class="form-section-title">Demografik Bilgiler</div>
+        <div class="row full">
+          <div class="field">
+            <label>Ad Soyad</label>
+            <input type="text" id="f_name" placeholder="Hasta adı soyadı" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Yaş</label>
+            <input type="number" id="f_age" placeholder="0" min="0" max="120" />
+          </div>
+          <div class="field">
+            <label>Cinsiyet</label>
+            <select id="f_gender">
+              <option value="">Seçiniz</option>
+              <option value="Erkek">Erkek</option>
+              <option value="Kadın">Kadın</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Boy (cm)</label>
+            <input type="number" id="f_height" placeholder="170" />
+          </div>
+          <div class="field">
+            <label>Kilo (kg)</label>
+            <input type="number" id="f_weight" placeholder="70" />
+          </div>
+        </div>
+        <div class="bmi-box">
+          <span>Vücut Kitle İndeksi (VKİ)</span>
+          <span class="bmi-val" id="bmiVal">—</span>
+        </div>
+      </div>
+
+      <!-- El bilgileri -->
+      <div class="form-section">
+        <div class="form-section-title">El Bilgileri</div>
+        <div class="row">
+          <div class="field">
+            <label>Dominant El</label>
+            <select id="f_dominant">
+              <option value="">Seçiniz</option>
+              <option value="Sağ">Sağ</option>
+              <option value="Sol">Sol</option>
+              <option value="Her ikisi">Her ikisi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Muayene Edilen El</label>
+            <select id="f_examined">
+              <option value="">Seçiniz</option>
+              <option value="Sağ">Sağ</option>
+              <option value="Sol">Sol</option>
+            </select>
+          </div>
+        </div>
+        <div class="row full">
+          <div class="field">
+            <label>Kullandığı el baskın mı?</label>
+            <select id="f_handDominant">
+              <option value="">Seçiniz</option>
+              <option value="Evet">Evet</option>
+              <option value="Hayır">Hayır</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meslek & yaşam -->
+      <div class="form-section">
+        <div class="form-section-title">Meslek ve Yaşam Tarzı</div>
+        <div class="row full">
+          <div class="field">
+            <label>Meslek</label>
+            <select id="f_job">
+              <option value="">Seçiniz</option>
+              <option value="Ofis çalışanı">Ofis çalışanı</option>
+              <option value="Kasap/Manav">Kasap/Manav</option>
+              <option value="Müzisyen">Müzisyen</option>
+              <option value="İnşaat işçisi">İnşaat işçisi</option>
+              <option value="Hemşire/Sağlık personeli">Hemşire/Sağlık personeli</option>
+              <option value="Tekstil işçisi">Tekstil işçisi</option>
+              <option value="Yazılımcı">Yazılımcı</option>
+              <option value="Ev hanımı">Ev hanımı</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Aktivite Durumu</label>
+            <select id="f_activity">
+              <option value="">Seçiniz</option>
+              <option value="Sedanter">Sedanter</option>
+              <option value="Orta aktif">Orta aktif</option>
+              <option value="Aktif">Aktif</option>
+              <option value="Çok aktif">Çok aktif</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Bilgisayar (saat/gün)</label>
+            <input type="number" id="f_computer" placeholder="0" min="0" max="24" />
+          </div>
+        </div>
+        <div class="row full">
+          <div class="field">
+            <label>Titreşimli alet kullanımı</label>
+            <select id="f_vibration">
+              <option value="">Seçiniz</option>
+              <option value="Var">Var</option>
+              <option value="Yok">Yok</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Semptomlar -->
+      <div class="form-section">
+        <div class="form-section-title">Semptomlar ve Klinik Testler</div>
+        <div class="row full">
+          <div class="field">
+            <label>Semptom Süresi</label>
+            <select id="f_duration">
+              <option value="">Seçiniz</option>
+              <option value="<1 ay">&lt;1 ay</option>
+              <option value="1-3 ay">1-3 ay</option>
+              <option value="3-6 ay">3-6 ay</option>
+              <option value="6-12 ay">6-12 ay</option>
+              <option value=">1 yıl">&gt;1 yıl</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Gece ağrısı/uyuşma</label>
+            <select id="f_nightPain">
+              <option value="">Seçiniz</option>
+              <option value="Var">Var</option>
+              <option value="Yok">Yok</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Önceki tedavi</label>
+            <select id="f_prevTreat">
+              <option value="">Seçiniz</option>
+              <option value="Var">Var</option>
+              <option value="Yok">Yok</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Phalen testi</label>
+            <select id="f_phalen">
+              <option value="">Seçiniz</option>
+              <option value="Pozitif">Pozitif</option>
+              <option value="Negatif">Negatif</option>
+              <option value="Yapılmadı">Yapılmadı</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tinel testi</label>
+            <select id="f_tinel">
+              <option value="">Seçiniz</option>
+              <option value="Pozitif">Pozitif</option>
+              <option value="Negatif">Negatif</option>
+              <option value="Yapılmadı">Yapılmadı</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Komorbidite -->
+      <div class="form-section">
+        <div class="form-section-title">Komorbidite</div>
+        <div class="checks" id="comorbidChecks">
+          <label class="check"><input type="checkbox" value="Diyabet" /> Diyabet</label>
+          <label class="check"><input type="checkbox" value="Hipotiroidi" /> Hipotiroidi</label>
+          <label class="check"><input type="checkbox" value="Romatoid artrit" /> Romatoid artrit</label>
+          <label class="check"><input type="checkbox" value="Gebelik" /> Gebelik</label>
+          <label class="check"><input type="checkbox" value="Böbrek yetmezliği" /> Böbrek yetmezliği</label>
+          <label class="check"><input type="checkbox" value="Obezite" /> Obezite</label>
+          <label class="check"><input type="checkbox" value="Yok" /> Yok</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MIDDLE: USG WORK AREA ============ -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>USG Görüntü Analizi</h2>
+      <span class="sub" id="frameInfo">Görüntü yüklenmedi</span>
+    </div>
+
+    <!-- Upload -->
+    <div class="upload-area">
+      <label class="file-btn" for="fileInput">📁 Dosya Seç (Video/Görüntü)</label>
+      <input type="file" id="fileInput" accept="video/mp4,video/webm,video/avi,video/x-msvideo,image/jpeg,image/png,image/*,video/*" />
+      <video id="videoPlayer" controls style="display:none;"></video>
+      <button class="btn" id="captureBtn" style="display:none;">📸 Bu Kareyi Al</button>
+      <img id="thumb" class="thumb" style="display:none;" />
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="group">
+        <button class="tool-btn" id="toolCalib">📏 Skala Kalibre Et</button>
+      </div>
+      <div class="group">
+        <button class="tool-btn" id="toolNerve">
+          <span class="swatch" style="background:var(--nerve);"></span> Median Sinir
+        </button>
+        <button class="tool-btn" id="toolRetina">
+          <span class="swatch" style="background:var(--retina);"></span> Fleksör Retinakulum
+        </button>
+      </div>
+      <div class="group">
+        <button class="tool-btn" id="toolClose">✓ Çizimi Tamamla</button>
+        <button class="tool-btn" id="toolClear">🗑 Ölçüm Sil</button>
+      </div>
+      <div class="group" style="margin-left:auto;">
+        <button class="btn small primary" id="saveMeasureBtn">💾 Ölçümü Kaydet</button>
+      </div>
+    </div>
+
+    <!-- Calibration banner -->
+    <div class="calib-banner" id="calibBanner">
+      <b>Kalibrasyon Modu:</b> USG ekranındaki skala işaretlerinden iki nokta seçin, ardından gerçek mesafeyi girin.
+    </div>
+
+    <!-- Canvas -->
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="canvas-inner">
+        <canvas id="usgCanvas" width="800" height="600"></canvas>
+        <div class="empty-canvas" id="emptyState">
+          <div class="icon">🖼️</div>
+          <div>USG video veya görüntü dosyası yükleyin</div>
+          <div style="font-size:11px;margin-top:6px;">MP4, WEBM, AVI, JPG, PNG desteklenir</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live measurements -->
+    <div class="live-measures">
+      <div class="measure-card" id="liveCalib">
+        <div class="label">Kalibrasyon</div>
+        <div class="value" id="calibVal">—<span class="unit">px/mm</span></div>
+      </div>
+      <div class="measure-card" id="liveCSA">
+        <div class="label">Median Sinir KKA</div>
+        <div class="value" id="csaVal">—<span class="unit">mm²</span></div>
+      </div>
+      <div class="measure-card" id="liveFlat">
+        <div class="label">Düzleşme Oranı</div>
+        <div class="value" id="flatVal">—</div>
+      </div>
+      <div class="measure-card" id="liveRetina">
+        <div class="label">Retinakulum Bombeleşme</div>
+        <div class="value" id="retinaVal">—<span class="unit">mm</span></div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="scale-info">Skala: <b id="scaleStatus">Kalibre edilmedi</b></div>
+      <div id="mousePos">x: 0, y: 0</div>
+    </div>
+  </div>
+
+  <!-- ============ RIGHT: MEASUREMENTS & SCORE ============ -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Ölçümler ve Skor</h2>
+      <span class="sub">Risk Değerlendirmesi</span>
+    </div>
+    <div class="panel-body">
+      <!-- Score -->
+      <div class="score-display">
+        <div class="score-value" id="scoreValue">0</div>
+        <div class="score-label">KTS Risk Skoru / 100</div>
+        <div class="gauge"><div class="gauge-fill" id="gaugeFill" style="width:0%"></div></div>
+        <div class="gauge-marks">
+          <span>0</span><span>20</span><span>40</span><span>60</span><span>100</span>
+        </div>
+        <div class="verdict low" id="verdictBox">Veri Yetersiz</div>
+      </div>
+
+      <!-- Multi measurements -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-dim);">Kaydedilmiş Ölçümler</strong>
+        <button class="btn small" id="addMeasureBtn">+ Ölçüm Ekle</button>
+      </div>
+
+      <div id="measurementsList">
+        <div style="text-align:center;color:var(--text-mute);padding:20px;font-size:12px;">
+          Henüz ölçüm kaydedilmedi
+        </div>
+      </div>
+
+      <!-- Wrist/Forearm ratio -->
+      <div class="measure-card" style="margin-top:14px;">
+        <div class="label">Wrist/Forearm CSA Oranı</div>
+        <div class="value" id="wfRatio">—</div>
+        <div style="font-size:10px;color:var(--text-mute);margin-top:4px;">Normal &lt; 1.4 · KTS &gt; 1.4</div>
+      </div>
+
+      <!-- Reference -->
+      <div style="margin-top:14px;padding:10px;background:var(--card-2);border:1px solid var(--border);border-radius:6px;font-size:11px;color:var(--text-dim);">
+        <strong style="color:var(--accent);display:block;margin-bottom:6px;">CSA Referans Değerleri (Literatür)</strong>
+        <div>• Normal: &lt; 9 mm²</div>
+        <div>• Şüpheli: 9-12 mm²</div>
+        <div>• KTS: &gt; 12 mm²</div>
+        <div>• Ağır KTS: &gt; 15 mm²</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ CALIBRATION INPUT MODAL ============ -->
+<div class="modal-overlay" id="calibModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h3>Skala Kalibrasyonu</h3>
+      <button class="close-btn" onclick="document.getElementById('calibModal').classList.remove('show')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">
+        Seçtiğiniz iki nokta arasındaki gerçek mesafeyi (mm) giriniz.
+      </p>
+      <div class="field">
+        <label>Gerçek Mesafe (mm)</label>
+        <input type="number" id="calibDistance" value="10" min="0.1" step="0.1" />
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--text-mute);">
+        Piksel mesafe: <b id="pxDistance" style="color:var(--text);">0</b> px
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="document.getElementById('calibModal').classList.remove('show')">İptal</button>
+      <button class="btn primary" id="calibConfirmBtn">Kalibre Et</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ REPORT MODAL ============ -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>KTS Değerlendirme Raporu</h3>
+      <button class="close-btn no-print" onclick="document.getElementById('reportModal').classList.remove('show')">×</button>
+    </div>
+    <div class="modal-body" id="reportContent">
+      <!-- generated -->
+    </div>
+    <div class="modal-footer no-print">
+      <button class="btn" onclick="document.getElementById('reportModal').classList.remove('show')">Kapat</button>
+      <button class="btn primary" onclick="window.print()">🖨 Raporu Yazdır</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  image: null,            // HTMLImageElement / drawn frame source
+  imageLoaded: false,
+  scale: null,            // pixels per mm
+  tool: null,             // 'calib' | 'nerve' | 'retina' | null
+  // calib
+  calibPoints: [],
+  // drawings
+  nervePolygon: [],       // [{x,y}, ...]
+  retinaLine: [],         // [{x,y}, {x,y}, ...] (line; we use first and last)
+  isDrawing: false,
+  isMouseDown: false,
+  // computed
+  csa: null,              // mm²
+  flatRatio: null,
+  retinaBowing: null,
+  // saved measurements
+  measurements: [],       // [{id, label, csa, flat, retina, time}]
+  // assets
+  videoEl: null,
+};
+
+/* =========================================================
+   DOM REFS
+   ========================================================= */
+const canvas = document.getElementById('usgCanvas');
+const ctx = canvas.getContext('2d');
+const emptyState = document.getElementById('emptyState');
+const fileInput = document.getElementById('fileInput');
+const videoEl = document.getElementById('videoPlayer');
+const captureBtn = document.getElementById('captureBtn');
+const thumbImg = document.getElementById('thumb');
+const frameInfo = document.getElementById('frameInfo');
+
+const calibBanner = document.getElementById('calibBanner');
+const calibModal = document.getElementById('calibModal');
+const calibConfirmBtn = document.getElementById('calibConfirmBtn');
+const pxDistanceEl = document.getElementById('pxDistance');
+
+const scaleStatus = document.getElementById('scaleStatus');
+const calibVal = document.getElementById('calibVal');
+const csaVal = document.getElementById('csaVal');
+const flatVal = document.getElementById('flatVal');
+const retinaVal = document.getElementById('retinaVal');
+const mousePos = document.getElementById('mousePos');
+
+const toolCalib = document.getElementById('toolCalib');
+const toolNerve = document.getElementById('toolNerve');
+const toolRetina = document.getElementById('toolRetina');
+const toolClose = document.getElementById('toolClose');
+const toolClear = document.getElementById('toolClear');
+
+const saveMeasureBtn = document.getElementById('saveMeasureBtn');
+const addMeasureBtn = document.getElementById('addMeasureBtn');
+const measurementsList = document.getElementById('measurementsList');
+
+const scoreValue = document.getElementById('scoreValue');
+const gaugeFill = document.getElementById('gaugeFill');
+const verdictBox = document.getElementById('verdictBox');
+const wfRatio = document.getElementById('wfRatio');
+
+const reportModal = document.getElementById('reportModal');
+const reportContent = document.getElementById('reportContent');
+const openReportBtn = document.getElementById('openReportBtn');
+const resetAllBtn = document.getElementById('resetAllBtn');
+
+/* =========================================================
+   BMI
+   ========================================================= */
+const fHeight = document.getElementById('f_height');
+const fWeight = document.getElementById('f_weight');
+const bmiVal = document.getElementById('bmiVal');
+function computeBMI() {
+  const h = parseFloat(fHeight.value);
+  const w = parseFloat(fWeight.value);
+  if (!h || !w) { bmiVal.textContent = '—'; return null; }
+  const bmi = w / Math.pow(h / 100, 2);
+  let cat = '';
+  if (bmi < 18.5) cat = 'Zayıf';
+  else if (bmi < 25) cat = 'Normal';
+  else if (bmi < 30) cat = 'Fazla kilolu';
+  else cat = 'Obez';
+  bmiVal.textContent = bmi.toFixed(1) + ' (' + cat + ')';
+  recomputeScore();
+  return bmi;
+}
+fHeight.addEventListener('input', computeBMI);
+fWeight.addEventListener('input', computeBMI);
+
+/* =========================================================
+   FILE UPLOAD
+   ========================================================= */
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const isVideo = file.type.startsWith('video/');
+  const url = URL.createObjectURL(file);
+
+  if (isVideo) {
+    videoEl.src = url;
+    videoEl.style.display = 'block';
+    captureBtn.style.display = 'inline-flex';
+    thumbImg.style.display = 'none';
+    frameInfo.textContent = 'Video yüklendi · Bir kare yakalayın';
+  } else {
+    videoEl.style.display = 'none';
+    captureBtn.style.display = 'none';
+    const img = new Image();
+    img.onload = () => {
+      setCanvasImage(img);
+      thumbImg.src = url;
+      thumbImg.style.display = 'block';
+      frameInfo.textContent = 'Görüntü: ' + img.width + 'x' + img.height;
+    };
+    img.src = url;
+  }
+});
+
+captureBtn.addEventListener('click', () => {
+  if (videoEl.readyState < 2) {
+    alert('Video henüz hazır değil.');
+    return;
+  }
+  const tmp = document.createElement('canvas');
+  tmp.width = videoEl.videoWidth;
+  tmp.height = videoEl.videoHeight;
+  tmp.getContext('2d').drawImage(videoEl, 0, 0);
+  const img = new Image();
+  img.onload = () => {
+    setCanvasImage(img);
+    thumbImg.src = tmp.toDataURL('image/png');
+    thumbImg.style.display = 'block';
+    frameInfo.textContent = 'Kare: ' + img.width + 'x' + img.height + ' · ' + videoEl.currentTime.toFixed(2) + 's';
+  };
+  img.src = tmp.toDataURL('image/png');
+});
+
+function setCanvasImage(img) {
+  state.image = img;
+  state.imageLoaded = true;
+  // resize canvas - fit within max 1000x700
+  const maxW = 1000, maxH = 700;
+  let w = img.width, h = img.height;
+  const scale = Math.min(maxW / w, maxH / h, 1);
+  canvas.width = w * scale;
+  canvas.height = h * scale;
+  emptyState.style.display = 'none';
+  // reset drawings
+  state.nervePolygon = [];
+  state.retinaLine = [];
+  state.csa = null;
+  state.flatRatio = null;
+  state.retinaBowing = null;
+  updateLive();
+  redraw();
+}
+
+/* =========================================================
+   CANVAS DRAWING
+   ========================================================= */
+function redraw() {
+  if (!state.imageLoaded) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(state.image, 0, 0, canvas.width, canvas.height);
+
+  // Calibration line
+  if (state.calibPoints.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#00d4aa';
+    ctx.fillStyle = '#00d4aa';
+    ctx.lineWidth = 2;
+    state.calibPoints.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+    });
+    if (state.calibPoints.length === 2) {
+      ctx.beginPath();
+      ctx.moveTo(state.calibPoints[0].x, state.calibPoints[0].y);
+      ctx.lineTo(state.calibPoints[1].x, state.calibPoints[1].y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Median nerve polygon
+  if (state.nervePolygon.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#ffd23f';
+    ctx.fillStyle = 'rgba(255,210,63,0.15)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    state.nervePolygon.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    if (!state.isDrawing || state.tool !== 'nerve') {
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.stroke();
+    // dots
+    ctx.fillStyle = '#ffd23f';
+    state.nervePolygon.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  // Retinaculum line
+  if (state.retinaLine.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#00e5ff';
+    ctx.fillStyle = '#00e5ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    state.retinaLine.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+    state.retinaLine.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+    });
+    // draw chord between endpoints + bowing depth marker
+    if (state.retinaLine.length >= 2) {
+      const a = state.retinaLine[0];
+      const b = state.retinaLine[state.retinaLine.length - 1];
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.setLineDash([]);
+      // find max perpendicular distance
+      const farthest = findFarthestPerpendicular(state.retinaLine, a, b);
+      if (farthest) {
+        // perpendicular projection
+        const proj = projectOntoLine(farthest.point, a, b);
+        ctx.strokeStyle = '#ff8a3d';
+        ctx.beginPath();
+        ctx.moveTo(farthest.point.x, farthest.point.y);
+        ctx.lineTo(proj.x, proj.y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+}
+
+function canvasPoint(evt) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (evt.clientX - rect.left) * scaleX,
+    y: (evt.clientY - rect.top) * scaleY
+  };
+}
+
+canvas.addEventListener('mousemove', (e) => {
+  const p = canvasPoint(e);
+  mousePos.textContent = `x: ${p.x.toFixed(0)}, y: ${p.y.toFixed(0)}`;
+  if (state.tool === 'nerve' && state.isMouseDown) {
+    const last = state.nervePolygon[state.nervePolygon.length - 1];
+    if (!last || distance(last, p) > 2) {
+      state.nervePolygon.push(p);
+      redraw();
+    }
+  } else if (state.tool === 'retina' && state.isMouseDown) {
+    const last = state.retinaLine[state.retinaLine.length - 1];
+    if (!last || distance(last, p) > 2) {
+      state.retinaLine.push(p);
+      redraw();
+      computeRetinaBowing();
+      updateLive();
+    }
+  }
+});
+
+canvas.addEventListener('mousedown', (e) => {
+  if (!state.imageLoaded) return;
+  const p = canvasPoint(e);
+  if (state.tool === 'calib') {
+    if (state.calibPoints.length >= 2) state.calibPoints = [];
+    state.calibPoints.push(p);
+    redraw();
+    if (state.calibPoints.length === 2) {
+      const dx = state.calibPoints[1].x - state.calibPoints[0].x;
+      const dy = state.calibPoints[1].y - state.calibPoints[0].y;
+      const px = Math.sqrt(dx * dx + dy * dy);
+      pxDistanceEl.textContent = px.toFixed(1);
+      calibModal.classList.add('show');
+    }
+  } else if (state.tool === 'nerve') {
+    state.isMouseDown = true;
+    state.isDrawing = true;
+    state.nervePolygon = [p];
+    redraw();
+  } else if (state.tool === 'retina') {
+    state.isMouseDown = true;
+    state.isDrawing = true;
+    state.retinaLine = [p];
+    redraw();
+  }
+});
+
+canvas.addEventListener('mouseup', () => {
+  if (state.isMouseDown) {
+    state.isMouseDown = false;
+    if (state.tool === 'nerve') {
+      finalizeNerve();
+    } else if (state.tool === 'retina') {
+      computeRetinaBowing();
+      updateLive();
+    }
+  }
+});
+
+canvas.addEventListener('mouseleave', () => {
+  if (state.isMouseDown) {
+    state.isMouseDown = false;
+    if (state.tool === 'nerve') finalizeNerve();
+  }
+});
+
+function finalizeNerve() {
+  state.isDrawing = false;
+  if (state.nervePolygon.length > 2) {
+    computeCSA();
+    computeFlattening();
+    updateLive();
+  }
+  redraw();
+}
+
+/* =========================================================
+   GEOMETRY HELPERS
+   ========================================================= */
+function distance(a, b) {
+  return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+}
+function polygonArea(pts) {
+  // shoelace
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    area += pts[i].x * pts[j].y;
+    area -= pts[j].x * pts[i].y;
+  }
+  return Math.abs(area) / 2; // in px^2
+}
+function boundingBox(pts) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  pts.forEach(p => {
+    if (p.x < minX) minX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y > maxY) maxY = p.y;
+  });
+  return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
+}
+function projectOntoLine(p, a, b) {
+  const ax = a.x, ay = a.y, bx = b.x, by = b.y;
+  const dx = bx - ax, dy = by - ay;
+  const t = ((p.x - ax) * dx + (p.y - ay) * dy) / (dx * dx + dy * dy);
+  return { x: ax + t * dx, y: ay + t * dy };
+}
+function perpendicularDistance(p, a, b) {
+  const proj = projectOntoLine(p, a, b);
+  return distance(p, proj);
+}
+function findFarthestPerpendicular(pts, a, b) {
+  let best = null;
+  pts.forEach(p => {
+    const d = perpendicularDistance(p, a, b);
+    if (!best || d > best.dist) best = { dist: d, point: p };
+  });
+  return best;
+}
+
+/* =========================================================
+   COMPUTATIONS
+   ========================================================= */
+function computeCSA() {
+  if (!state.scale || state.nervePolygon.length < 3) { state.csa = null; return; }
+  const areaPx = polygonArea(state.nervePolygon);
+  const mm2 = areaPx / (state.scale * state.scale);
+  state.csa = mm2;
+}
+function computeFlattening() {
+  if (state.nervePolygon.length < 3) { state.flatRatio = null; return; }
+  const bb = boundingBox(state.nervePolygon);
+  if (bb.h === 0) { state.flatRatio = null; return; }
+  state.flatRatio = bb.w / bb.h;
+}
+function computeRetinaBowing() {
+  if (!state.scale || state.retinaLine.length < 2) { state.retinaBowing = null; return; }
+  const a = state.retinaLine[0];
+  const b = state.retinaLine[state.retinaLine.length - 1];
+  const f = findFarthestPerpendicular(state.retinaLine, a, b);
+  if (!f) { state.retinaBowing = null; return; }
+  state.retinaBowing = f.dist / state.scale;
+}
+
+/* =========================================================
+   UI: live updates
+   ========================================================= */
+function classifyCSA(v) {
+  if (v == null) return '';
+  if (v < 9) return 'ok';
+  if (v < 12) return 'warn';
+  return 'bad';
+}
+function classifyFlat(v) {
+  if (v == null) return '';
+  if (v < 2) return 'ok';
+  if (v < 3) return 'warn';
+  return 'bad';
+}
+function classifyRetina(v) {
+  if (v == null) return '';
+  if (v < 2) return 'ok';
+  if (v < 3) return 'warn';
+  return 'bad';
+}
+
+function updateLive() {
+  // calib
+  if (state.scale) {
+    calibVal.innerHTML = state.scale.toFixed(2) + '<span class="unit">px/mm</span>';
+    scaleStatus.textContent = state.scale.toFixed(2) + ' px/mm';
+  } else {
+    calibVal.innerHTML = '—<span class="unit">px/mm</span>';
+    scaleStatus.textContent = 'Kalibre edilmedi';
+  }
+  // CSA
+  const csaCard = document.getElementById('liveCSA');
+  csaCard.className = 'measure-card ' + classifyCSA(state.csa);
+  csaVal.innerHTML = (state.csa != null ? state.csa.toFixed(1) : '—') + '<span class="unit">mm²</span>';
+  // Flat
+  const flatCard = document.getElementById('liveFlat');
+  flatCard.className = 'measure-card ' + classifyFlat(state.flatRatio);
+  flatVal.innerHTML = state.flatRatio != null ? state.flatRatio.toFixed(2) : '—';
+  // Retina
+  const retinaCard = document.getElementById('liveRetina');
+  retinaCard.className = 'measure-card ' + classifyRetina(state.retinaBowing);
+  retinaVal.innerHTML = (state.retinaBowing != null ? state.retinaBowing.toFixed(2) : '—') + '<span class="unit">mm</span>';
+
+  recomputeScore();
+}
+
+/* =========================================================
+   TOOL BUTTONS
+   ========================================================= */
+function setTool(t) {
+  state.tool = t;
+  [toolCalib, toolNerve, toolRetina].forEach(b => b.classList.remove('active'));
+  if (t === 'calib') toolCalib.classList.add('active');
+  if (t === 'nerve') toolNerve.classList.add('active');
+  if (t === 'retina') toolRetina.classList.add('active');
+  calibBanner.classList.toggle('show', t === 'calib');
+}
+toolCalib.addEventListener('click', () => setTool(state.tool === 'calib' ? null : 'calib'));
+toolNerve.addEventListener('click', () => setTool(state.tool === 'nerve' ? null : 'nerve'));
+toolRetina.addEventListener('click', () => setTool(state.tool === 'retina' ? null : 'retina'));
+
+toolClose.addEventListener('click', () => {
+  if (state.tool === 'nerve') finalizeNerve();
+});
+
+toolClear.addEventListener('click', () => {
+  state.nervePolygon = [];
+  state.retinaLine = [];
+  state.csa = null;
+  state.flatRatio = null;
+  state.retinaBowing = null;
+  updateLive();
+  redraw();
+});
+
+/* =========================================================
+   CALIBRATION CONFIRM
+   ========================================================= */
+calibConfirmBtn.addEventListener('click', () => {
+  const mm = parseFloat(document.getElementById('calibDistance').value);
+  if (!mm || mm <= 0) { alert('Geçerli bir mesafe giriniz.'); return; }
+  if (state.calibPoints.length !== 2) { alert('İki nokta seçilmedi.'); return; }
+  const dx = state.calibPoints[1].x - state.calibPoints[0].x;
+  const dy = state.calibPoints[1].y - state.calibPoints[0].y;
+  const px = Math.sqrt(dx * dx + dy * dy);
+  state.scale = px / mm; // pixels per mm
+  calibModal.classList.remove('show');
+  setTool(null);
+  computeCSA();
+  computeRetinaBowing();
+  updateLive();
+  redraw();
+});
+
+/* =========================================================
+   SAVE MEASUREMENTS
+   ========================================================= */
+saveMeasureBtn.addEventListener('click', () => {
+  if (state.csa == null && state.retinaBowing == null) {
+    alert('Kaydedilecek ölçüm bulunmuyor. Lütfen önce sinir veya retinakulum çizimi yapın.');
+    return;
+  }
+  const label = state.measurements.length === 0 ? 'Karpal Tünel (Pisiform seviyesi)' :
+                state.measurements.length === 1 ? 'Önkol (1/4 distal)' :
+                'Ölçüm ' + (state.measurements.length + 1);
+  const m = {
+    id: Date.now(),
+    label,
+    csa: state.csa,
+    flat: state.flatRatio,
+    retina: state.retinaBowing,
+    time: new Date().toLocaleTimeString('tr-TR')
+  };
+  state.measurements.push(m);
+  renderMeasurements();
+  recomputeScore();
+});
+
+addMeasureBtn.addEventListener('click', () => {
+  // clear current drawings to make room for next
+  state.nervePolygon = [];
+  state.retinaLine = [];
+  state.csa = null;
+  state.flatRatio = null;
+  state.retinaBowing = null;
+  updateLive();
+  redraw();
+  alert('Yeni ölçüm için çizim alanı temizlendi. Önceki ölçümler kaydedildi.');
+});
+
+function renderMeasurements() {
+  if (state.measurements.length === 0) {
+    measurementsList.innerHTML = `<div style="text-align:center;color:var(--text-mute);padding:20px;font-size:12px;">Henüz ölçüm kaydedilmedi</div>`;
+    wfRatio.innerHTML = '—';
+    return;
+  }
+  measurementsList.innerHTML = state.measurements.map((m, idx) => `
+    <div class="measurement-item">
+      <div class="header">
+        <span class="title">${idx + 1}. ${escapeHTML(m.label)}</span>
+        <button class="btn small danger" onclick="deleteMeasurement(${m.id})">Sil</button>
+      </div>
+      <div class="meta">
+        <span>KKA: <b>${m.csa != null ? m.csa.toFixed(1) + ' mm²' : '—'}</b></span>
+        <span>Düzleşme: <b>${m.flat != null ? m.flat.toFixed(2) : '—'}</b></span>
+        <span>Retinakulum: <b>${m.retina != null ? m.retina.toFixed(2) + ' mm' : '—'}</b></span>
+        <span style="color:var(--text-mute);">Zaman: ${m.time}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // wrist/forearm ratio: assume first measurement is wrist, second is forearm
+  if (state.measurements.length >= 2 && state.measurements[0].csa && state.measurements[1].csa) {
+    const ratio = state.measurements[0].csa / state.measurements[1].csa;
+    let cls = ratio > 1.4 ? 'bad' : 'ok';
+    wfRatio.innerHTML = `<span style="color:var(--${cls === 'bad' ? 'danger' : 'ok'});">${ratio.toFixed(2)}</span>`;
+  } else {
+    wfRatio.innerHTML = '—';
+  }
+}
+
+window.deleteMeasurement = function(id) {
+  state.measurements = state.measurements.filter(m => m.id !== id);
+  renderMeasurements();
+  recomputeScore();
+};
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* =========================================================
+   RISK SCORE
+   ========================================================= */
+function getFormData() {
+  const comorbid = Array.from(document.querySelectorAll('#comorbidChecks input:checked')).map(c => c.value);
+  return {
+    name: document.getElementById('f_name').value,
+    age: document.getElementById('f_age').value,
+    gender: document.getElementById('f_gender').value,
+    height: document.getElementById('f_height').value,
+    weight: document.getElementById('f_weight').value,
+    bmi: computeBMIQuiet(),
+    dominant: document.getElementById('f_dominant').value,
+    examined: document.getElementById('f_examined').value,
+    handDominant: document.getElementById('f_handDominant').value,
+    job: document.getElementById('f_job').value,
+    activity: document.getElementById('f_activity').value,
+    computer: parseFloat(document.getElementById('f_computer').value) || 0,
+    vibration: document.getElementById('f_vibration').value,
+    duration: document.getElementById('f_duration').value,
+    nightPain: document.getElementById('f_nightPain').value,
+    prevTreat: document.getElementById('f_prevTreat').value,
+    phalen: document.getElementById('f_phalen').value,
+    tinel: document.getElementById('f_tinel').value,
+    comorbid
+  };
+}
+function computeBMIQuiet() {
+  const h = parseFloat(fHeight.value);
+  const w = parseFloat(fWeight.value);
+  if (!h || !w) return null;
+  return w / Math.pow(h / 100, 2);
+}
+
+function computeScore() {
+  const f = getFormData();
+  // primary CSA: from latest measurement OR live
+  const primaryCSA = state.measurements[0]?.csa ?? state.csa;
+  const primaryFlat = state.measurements[0]?.flat ?? state.flatRatio;
+  const primaryRetina = state.measurements[0]?.retina ?? state.retinaBowing;
+
+  let usg = 0, clinical = 0, risk = 0;
+  const breakdown = [];
+
+  // USG (40)
+  if (primaryCSA != null) {
+    if (primaryCSA > 15) { usg += 20; breakdown.push({k:'CSA > 15 mm²', v:20}); }
+    else if (primaryCSA >= 12) { usg += 12; breakdown.push({k:'CSA 12-15 mm²', v:12}); }
+    else if (primaryCSA >= 10) { usg += 6; breakdown.push({k:'CSA 10-12 mm²', v:6}); }
+  }
+  if (primaryFlat != null) {
+    if (primaryFlat > 3) { usg += 10; breakdown.push({k:'Düzleşme oranı > 3', v:10}); }
+    else if (primaryFlat >= 2) { usg += 5; breakdown.push({k:'Düzleşme oranı 2-3', v:5}); }
+  }
+  if (primaryRetina != null && primaryRetina > 3) {
+    usg += 10; breakdown.push({k:'Retinakulum bombeleşme > 3 mm', v:10});
+  }
+
+  // Clinical (35)
+  if (f.phalen === 'Pozitif') { clinical += 10; breakdown.push({k:'Phalen testi (+)', v:10}); }
+  if (f.tinel === 'Pozitif') { clinical += 10; breakdown.push({k:'Tinel testi (+)', v:10}); }
+  if (f.nightPain === 'Var') { clinical += 8; breakdown.push({k:'Gece ağrısı/uyuşma', v:8}); }
+  if (f.duration === '6-12 ay' || f.duration === '>1 yıl') {
+    clinical += 7; breakdown.push({k:'Semptom süresi > 6 ay', v:7});
+  }
+
+  // Risk factors (25)
+  if (f.bmi && f.bmi > 30) { risk += 5; breakdown.push({k:'VKİ > 30', v:5}); }
+  if (f.comorbid.includes('Diyabet')) { risk += 5; breakdown.push({k:'Diyabet', v:5}); }
+  if (f.comorbid.includes('Hipotiroidi')) { risk += 5; breakdown.push({k:'Hipotiroidi', v:5}); }
+  if (f.comorbid.includes('Romatoid artrit')) { risk += 4; breakdown.push({k:'Romatoid artrit', v:4}); }
+  if (f.comorbid.includes('Gebelik')) { risk += 3; breakdown.push({k:'Gebelik', v:3}); }
+  if (f.vibration === 'Var') { risk += 4; breakdown.push({k:'Titreşimli alet kullanımı', v:4}); }
+  if (f.computer > 8) { risk += 3; breakdown.push({k:'Bilgisayar > 8 saat/gün', v:3}); }
+  const riskJobs = ['Kasap/Manav','Tekstil işçisi','İnşaat işçisi','Müzisyen'];
+  if (riskJobs.includes(f.job)) { risk += 4; breakdown.push({k:'Riskli meslek: ' + f.job, v:4}); }
+  // Dominant hand examined
+  if (f.examined && f.dominant && (f.examined === f.dominant || f.dominant === 'Her ikisi')) {
+    risk += 2; breakdown.push({k:'Dominant el muayenesi', v:2});
+  }
+
+  const total = usg + clinical + risk;
+  return { total: Math.min(total, 100), usg, clinical, risk, breakdown, primary: { csa: primaryCSA, flat: primaryFlat, retina: primaryRetina } };
+}
+
+function recomputeScore() {
+  const s = computeScore();
+  scoreValue.textContent = s.total;
+  gaugeFill.style.width = Math.min(s.total, 100) + '%';
+  let cls, txt;
+  if (s.total <= 20) { cls = 'low'; txt = 'Düşük risk — KTS olası değil'; }
+  else if (s.total <= 40) { cls = 'mid'; txt = 'Orta risk — Klinik değerlendirme önerilir'; }
+  else if (s.total <= 60) { cls = 'high'; txt = 'Yüksek risk — İleri tetkik (EMG) önerilir'; }
+  else { cls = 'veryhigh'; txt = 'Çok yüksek risk — Tedavi planlaması gerekli'; }
+  verdictBox.className = 'verdict ' + cls;
+  verdictBox.textContent = txt;
+}
+
+// Update score when form fields change
+document.querySelectorAll('#f_phalen,#f_tinel,#f_nightPain,#f_duration,#f_vibration,#f_computer,#f_job,#f_dominant,#f_examined').forEach(el => {
+  el.addEventListener('change', recomputeScore);
+  el.addEventListener('input', recomputeScore);
+});
+document.querySelectorAll('#comorbidChecks input').forEach(el => {
+  el.addEventListener('change', recomputeScore);
+});
+
+/* =========================================================
+   REPORT
+   ========================================================= */
+openReportBtn.addEventListener('click', () => {
+  buildReport();
+  reportModal.classList.add('show');
+});
+
+function refBadge(value, ranges) {
+  // ranges: [{max, cls, label}]
+  if (value == null) return '<span class="badge info">Ölçülmedi</span>';
+  for (const r of ranges) {
+    if (value <= r.max) return `<span class="badge ${r.cls}">${r.label}</span>`;
+  }
+  const last = ranges[ranges.length - 1];
+  return `<span class="badge ${last.cls}">${last.label}</span>`;
+}
+
+function buildReport() {
+  const f = getFormData();
+  const s = computeScore();
+  const date = new Date().toLocaleString('tr-TR');
+
+  // Verdict
+  let verdictCls, verdictTxt, recs;
+  if (s.total <= 20) {
+    verdictCls = 'low'; verdictTxt = 'Düşük risk — KTS olası değil';
+    recs = 'Hastanın şikayetlerinin başka bir nedene bağlı olabileceği değerlendirilmelidir. Ergonomik öneriler, el-bilek egzersizleri ve takip önerilir.';
+  } else if (s.total <= 40) {
+    verdictCls = 'mid'; verdictTxt = 'Orta risk — Klinik değerlendirme önerilir';
+    recs = 'Detaylı klinik muayene, gece ateli kullanımı, ergonomik düzenlemeler ve kontrol önerilir. Şikayetler devam ederse EMG planlanmalıdır.';
+  } else if (s.total <= 60) {
+    verdictCls = 'high'; verdictTxt = 'Yüksek risk — İleri tetkik önerilir';
+    recs = 'EMG/sinir iletim çalışması, gece ateli, NSAİİ, lokal steroid enjeksiyonu seçenekleri değerlendirilmelidir. Fizyoterapi yararlı olabilir.';
+  } else {
+    verdictCls = 'veryhigh'; verdictTxt = 'Çok yüksek risk — Tedavi planlaması gerekli';
+    recs = 'İleri evre KTS düşündüren bulgular mevcut. EMG ile evreleme yapılarak konservatif tedavi başarısızlığında cerrahi (karpal tünel gevşetme) konsültasyonu önerilir.';
+  }
+
+  const comorbidText = f.comorbid.length ? f.comorbid.join(', ') : '—';
+
+  // Measurements table
+  let mRows = '';
+  if (state.measurements.length === 0 && s.primary.csa == null && s.primary.retina == null) {
+    mRows = `<tr><td colspan="4" style="text-align:center;color:var(--text-mute);">Kaydedilmiş ölçüm bulunmuyor</td></tr>`;
+  } else {
+    const list = state.measurements.length ? state.measurements : [{
+      label: 'Mevcut ölçüm', csa: s.primary.csa, flat: s.primary.flat, retina: s.primary.retina
+    }];
+    list.forEach((m, i) => {
+      const csaBadge = refBadge(m.csa, [
+        {max: 9, cls: 'ok', label: 'Normal'},
+        {max: 12, cls: 'warn', label: 'Şüpheli'},
+        {max: 15, cls: 'bad', label: 'KTS'},
+        {max: Infinity, cls: 'bad', label: 'Ağır KTS'}
+      ]);
+      const flatBadge = m.flat != null ? refBadge(m.flat, [
+        {max: 2, cls: 'ok', label: 'Normal'},
+        {max: 3, cls: 'warn', label: 'Sınırda'},
+        {max: Infinity, cls: 'bad', label: 'Patolojik'}
+      ]) : '<span class="badge info">—</span>';
+      const retinaBadge = m.retina != null ? refBadge(m.retina, [
+        {max: 2, cls: 'ok', label: 'Normal'},
+        {max: 3, cls: 'warn', label: 'Sınırda'},
+        {max: Infinity, cls: 'bad', label: 'Bombeleşmiş'}
+      ]) : '<span class="badge info">—</span>';
+      mRows += `
+        <tr>
+          <td>${i + 1}. ${escapeHTML(m.label || '')}</td>
+          <td>${m.csa != null ? m.csa.toFixed(1) + ' mm²' : '—'} ${csaBadge}</td>
+          <td>${m.flat != null ? m.flat.toFixed(2) : '—'} ${flatBadge}</td>
+          <td>${m.retina != null ? m.retina.toFixed(2) + ' mm' : '—'} ${retinaBadge}</td>
+        </tr>`;
+    });
+  }
+
+  // Wrist/Forearm ratio
+  let wfRow = '';
+  if (state.measurements.length >= 2 && state.measurements[0].csa && state.measurements[1].csa) {
+    const ratio = state.measurements[0].csa / state.measurements[1].csa;
+    const badge = ratio > 1.4 ? '<span class="badge bad">KTS lehine</span>' : '<span class="badge ok">Normal</span>';
+    wfRow = `<tr><td><b>Wrist/Forearm CSA oranı</b></td><td colspan="3">${ratio.toFixed(2)} ${badge} <span style="color:var(--text-mute);font-size:11px;">(Normal &lt; 1.4)</span></td></tr>`;
+  }
+
+  // Score breakdown
+  const breakdownRows = s.breakdown.length
+    ? s.breakdown.map(b => `<tr><td>${escapeHTML(b.k)}</td><td style="text-align:right;"><b>+${b.v}</b></td></tr>`).join('')
+    : `<tr><td colspan="2" style="text-align:center;color:var(--text-mute);">Puana katkı sağlayan bulgu yok</td></tr>`;
+
+  reportContent.innerHTML = `
+    <div class="report-section">
+      <h4>Rapor Bilgileri</h4>
+      <div class="report-grid">
+        <span class="k">Rapor Tarihi:</span><span class="v">${date}</span>
+        <span class="k">İnceleme:</span><span class="v">Karpal Tünel USG</span>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>Hasta Bilgileri</h4>
+      <div class="report-grid">
+        <span class="k">Ad Soyad:</span><span class="v">${escapeHTML(f.name) || '—'}</span>
+        <span class="k">Yaş / Cinsiyet:</span><span class="v">${escapeHTML(f.age) || '—'} / ${escapeHTML(f.gender) || '—'}</span>
+        <span class="k">Boy / Kilo:</span><span class="v">${escapeHTML(f.height) || '—'} cm / ${escapeHTML(f.weight) || '—'} kg</span>
+        <span class="k">VKİ:</span><span class="v">${f.bmi ? f.bmi.toFixed(1) : '—'}</span>
+        <span class="k">Dominant El:</span><span class="v">${escapeHTML(f.dominant) || '—'}</span>
+        <span class="k">Muayene Edilen El:</span><span class="v">${escapeHTML(f.examined) || '—'}</span>
+        <span class="k">Meslek:</span><span class="v">${escapeHTML(f.job) || '—'}</span>
+        <span class="k">Aktivite:</span><span class="v">${escapeHTML(f.activity) || '—'}</span>
+        <span class="k">Bilgisayar (saat/gün):</span><span class="v">${f.computer || '—'}</span>
+        <span class="k">Titreşimli Alet:</span><span class="v">${escapeHTML(f.vibration) || '—'}</span>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>Anamnez ve Klinik Muayene</h4>
+      <div class="report-grid">
+        <span class="k">Semptom Süresi:</span><span class="v">${escapeHTML(f.duration) || '—'}</span>
+        <span class="k">Gece Ağrısı:</span><span class="v">${escapeHTML(f.nightPain) || '—'}</span>
+        <span class="k">Phalen Testi:</span><span class="v">${escapeHTML(f.phalen) || '—'}</span>
+        <span class="k">Tinel Testi:</span><span class="v">${escapeHTML(f.tinel) || '—'}</span>
+        <span class="k">Önceki Tedavi:</span><span class="v">${escapeHTML(f.prevTreat) || '—'}</span>
+        <span class="k">Komorbidite:</span><span class="v">${escapeHTML(comorbidText)}</span>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>USG Ölçüm Bulguları</h4>
+      <table class="ref-table">
+        <thead>
+          <tr><th>Ölçüm</th><th>Kesit Alanı (KKA)</th><th>Düzleşme Oranı</th><th>Retinakulum</th></tr>
+        </thead>
+        <tbody>
+          ${mRows}
+          ${wfRow}
+        </tbody>
+      </table>
+      <div style="margin-top:10px;font-size:11px;color:var(--text-dim);">
+        <b>Referans:</b> Normal CSA &lt; 9 mm² · Şüpheli 9-12 mm² · KTS &gt; 12 mm² · Ağır KTS &gt; 15 mm²<br>
+        Düzleşme oranı normal &lt; 2 · Retinakulum bombeleşme normal &lt; 2 mm
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>Risk Skoru ve Puan Dökümü</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;">
+        <div>
+          <div class="score-display">
+            <div class="score-value">${s.total}</div>
+            <div class="score-label">KTS Risk Skoru / 100</div>
+            <div class="gauge"><div class="gauge-fill" style="width:${Math.min(s.total,100)}%"></div></div>
+            <div class="verdict ${verdictCls}">${verdictTxt}</div>
+          </div>
+          <div style="margin-top:10px;font-size:12px;">
+            <div>USG bulguları: <b>${s.usg}</b> / 40</div>
+            <div>Klinik bulgular: <b>${s.clinical}</b> / 35</div>
+            <div>Risk faktörleri: <b>${s.risk}</b> / 25</div>
+          </div>
+        </div>
+        <table class="ref-table">
+          <thead><tr><th>Puana Katkı</th><th style="text-align:right;">Puan</th></tr></thead>
+          <tbody>${breakdownRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>Sonuç ve Öneri</h4>
+      <p style="font-size:13px;line-height:1.7;">${recs}</p>
+      <p style="font-size:11px;color:var(--text-mute);margin-top:14px;font-style:italic;">
+        Bu rapor klinik karar destek aracıdır ve hekim değerlendirmesinin yerine geçmez.
+        Tanı ve tedavi kararları, klinik bulgular ve gerekli ek tetkiklerle birlikte değerlendirilmelidir.
+      </p>
+    </div>
+  `;
+}
+
+/* =========================================================
+   RESET
+   ========================================================= */
+resetAllBtn.addEventListener('click', () => {
+  if (!confirm('Tüm hasta verileri ve ölçümler silinecek. Emin misiniz?')) return;
+  document.querySelectorAll('input, select').forEach(el => {
+    if (el.type === 'checkbox') el.checked = false;
+    else if (el.type === 'file') el.value = '';
+    else el.value = '';
+  });
+  state.image = null;
+  state.imageLoaded = false;
+  state.scale = null;
+  state.tool = null;
+  state.calibPoints = [];
+  state.nervePolygon = [];
+  state.retinaLine = [];
+  state.csa = state.flatRatio = state.retinaBowing = null;
+  state.measurements = [];
+  videoEl.src = '';
+  videoEl.style.display = 'none';
+  captureBtn.style.display = 'none';
+  thumbImg.style.display = 'none';
+  thumbImg.src = '';
+  emptyState.style.display = 'block';
+  canvas.width = 800; canvas.height = 600;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  bmiVal.textContent = '—';
+  frameInfo.textContent = 'Görüntü yüklenmedi';
+  setTool(null);
+  renderMeasurements();
+  updateLive();
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+updateLive();
+renderMeasurements();
+recomputeScore();
+</script>
+
+</body>
+</html>
