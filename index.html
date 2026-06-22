@@ -1669,7 +1669,7 @@ function computeScore() {
     clinical += 7; breakdown.push({k:'Semptom süresi > 6 ay', v:7});
   }
 
-  // Risk factors (25)
+  // Risk factors (35)
   if (f.bmi && f.bmi > 30) { risk += 5; breakdown.push({k:'VKİ > 30', v:5}); }
   if (f.comorbid.includes('Diyabet')) { risk += 5; breakdown.push({k:'Diyabet', v:5}); }
   if (f.comorbid.includes('Hipotiroidi')) { risk += 5; breakdown.push({k:'Hipotiroidi', v:5}); }
