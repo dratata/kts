@@ -665,17 +665,17 @@
         <div class="form-section-title">Demografik Bilgiler</div>
         <div class="row full">
           <div class="field">
-            <label>Ad Soyad</label>
+            <label for="f_name">Ad Soyad</label>
             <input type="text" id="f_name" placeholder="Hasta adı soyadı" />
           </div>
         </div>
         <div class="row">
           <div class="field">
-            <label>Yaş</label>
+            <label for="f_age">Yaş</label>
             <input type="number" id="f_age" placeholder="0" min="0" max="120" />
           </div>
           <div class="field">
-            <label>Cinsiyet</label>
+            <label for="f_gender">Cinsiyet</label>
             <select id="f_gender">
               <option value="">Seçiniz</option>
               <option value="Erkek">Erkek</option>
@@ -685,11 +685,11 @@
         </div>
         <div class="row">
           <div class="field">
-            <label>Boy (cm)</label>
+            <label for="f_height">Boy (cm)</label>
             <input type="number" id="f_height" placeholder="170" />
           </div>
           <div class="field">
-            <label>Kilo (kg)</label>
+            <label for="f_weight">Kilo (kg)</label>
             <input type="number" id="f_weight" placeholder="70" />
           </div>
         </div>
@@ -704,7 +704,7 @@
         <div class="form-section-title">El Bilgileri</div>
         <div class="row">
           <div class="field">
-            <label>Dominant El</label>
+            <label for="f_dominant">Dominant El</label>
             <select id="f_dominant">
               <option value="">Seçiniz</option>
               <option value="Sağ">Sağ</option>
@@ -713,7 +713,7 @@
             </select>
           </div>
           <div class="field">
-            <label>Muayene Edilen El</label>
+            <label for="f_examined">Muayene Edilen El</label>
             <select id="f_examined">
               <option value="">Seçiniz</option>
               <option value="Sağ">Sağ</option>
@@ -723,7 +723,7 @@
         </div>
         <div class="row full">
           <div class="field">
-            <label>Kullandığı el baskın mı?</label>
+            <label for="f_handDominant">Kullandığı el baskın mı?</label>
             <select id="f_handDominant">
               <option value="">Seçiniz</option>
               <option value="Evet">Evet</option>
@@ -738,7 +738,7 @@
         <div class="form-section-title">Meslek ve Yaşam Tarzı</div>
         <div class="row full">
           <div class="field">
-            <label>Meslek</label>
+            <label for="f_job">Meslek</label>
             <select id="f_job">
               <option value="">Seçiniz</option>
               <option value="Ofis çalışanı">Ofis çalışanı</option>
@@ -755,7 +755,7 @@
         </div>
         <div class="row">
           <div class="field">
-            <label>Aktivite Durumu</label>
+            <label for="f_activity">Aktivite Durumu</label>
             <select id="f_activity">
               <option value="">Seçiniz</option>
               <option value="Sedanter">Sedanter</option>
@@ -765,13 +765,13 @@
             </select>
           </div>
           <div class="field">
-            <label>Bilgisayar (saat/gün)</label>
+            <label for="f_computer">Bilgisayar (saat/gün)</label>
             <input type="number" id="f_computer" placeholder="0" min="0" max="24" />
           </div>
         </div>
         <div class="row full">
           <div class="field">
-            <label>Titreşimli alet kullanımı</label>
+            <label for="f_vibration">Titreşimli alet kullanımı</label>
             <select id="f_vibration">
               <option value="">Seçiniz</option>
               <option value="Var">Var</option>
@@ -786,7 +786,7 @@
         <div class="form-section-title">Semptomlar ve Klinik Testler</div>
         <div class="row full">
           <div class="field">
-            <label>Semptom Süresi</label>
+            <label for="f_duration">Semptom Süresi</label>
             <select id="f_duration">
               <option value="">Seçiniz</option>
               <option value="<1 ay">&lt;1 ay</option>
@@ -799,7 +799,7 @@
         </div>
         <div class="row">
           <div class="field">
-            <label>Gece ağrısı/uyuşma</label>
+            <label for="f_nightPain">Gece ağrısı/uyuşma</label>
             <select id="f_nightPain">
               <option value="">Seçiniz</option>
               <option value="Var">Var</option>
@@ -807,7 +807,7 @@
             </select>
           </div>
           <div class="field">
-            <label>Önceki tedavi</label>
+            <label for="f_prevTreat">Önceki tedavi</label>
             <select id="f_prevTreat">
               <option value="">Seçiniz</option>
               <option value="Var">Var</option>
@@ -817,7 +817,7 @@
         </div>
         <div class="row">
           <div class="field">
-            <label>Phalen testi</label>
+            <label for="f_phalen">Phalen testi</label>
             <select id="f_phalen">
               <option value="">Seçiniz</option>
               <option value="Pozitif">Pozitif</option>
@@ -826,7 +826,7 @@
             </select>
           </div>
           <div class="field">
-            <label>Tinel testi</label>
+            <label for="f_tinel">Tinel testi</label>
             <select id="f_tinel">
               <option value="">Seçiniz</option>
               <option value="Pozitif">Pozitif</option>
@@ -866,7 +866,7 @@
       <input type="file" id="fileInput" accept="video/mp4,video/webm,video/avi,video/x-msvideo,image/jpeg,image/png,image/*,video/*" />
       <video id="videoPlayer" controls style="display:none;"></video>
       <button class="btn" id="captureBtn" style="display:none;">📸 Bu Kareyi Al</button>
-      <img id="thumb" class="thumb" style="display:none;" />
+      <img id="thumb" class="thumb" style="display:none;" alt="Yakalanan kare önizlemesi" />
     </div>
 
     <!-- Toolbar -->
@@ -989,14 +989,14 @@
   <div class="modal" style="max-width:420px;">
     <div class="modal-header">
       <h3>Skala Kalibrasyonu</h3>
-      <button class="close-btn" onclick="document.getElementById('calibModal').classList.remove('show')">×</button>
+      <button class="close-btn" aria-label="Kapat" onclick="document.getElementById('calibModal').classList.remove('show')">×</button>
     </div>
     <div class="modal-body">
       <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">
         Seçtiğiniz iki nokta arasındaki gerçek mesafeyi (mm) giriniz.
       </p>
       <div class="field">
-        <label>Gerçek Mesafe (mm)</label>
+        <label for="calibDistance">Gerçek Mesafe (mm)</label>
         <input type="number" id="calibDistance" value="10" min="0.1" step="0.1" />
       </div>
       <div style="margin-top:10px;font-size:12px;color:var(--text-mute);">
@@ -1015,7 +1015,7 @@
   <div class="modal">
     <div class="modal-header">
       <h3>KTS Değerlendirme Raporu</h3>
-      <button class="close-btn no-print" onclick="document.getElementById('reportModal').classList.remove('show')">×</button>
+      <button class="close-btn no-print" aria-label="Kapat" onclick="document.getElementById('reportModal').classList.remove('show')">×</button>
     </div>
     <div class="modal-body" id="reportContent">
       <!-- generated -->
@@ -1123,11 +1123,14 @@ fWeight.addEventListener('input', computeBMI);
 /* =========================================================
    FILE UPLOAD
    ========================================================= */
+let currentObjectUrl = null;
 fileInput.addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); }
   const isVideo = file.type.startsWith('video/');
   const url = URL.createObjectURL(file);
+  currentObjectUrl = url;
 
   if (isVideo) {
     videoEl.src = url;
@@ -1906,6 +1909,7 @@ resetAllBtn.addEventListener('click', () => {
   state.retinaLine = [];
   state.csa = state.flatRatio = state.retinaBowing = null;
   state.measurements = [];
+  if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
   videoEl.src = '';
   videoEl.style.display = 'none';
   captureBtn.style.display = 'none';
